@@ -1,0 +1,6 @@
+# IDE and System Files
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+*.log

@@ -1,0 +1,40 @@
+# Documento de Teste - Análise e Otimização para NotebookLM 📄
+
+Este é um arquivo de teste criado para demonstrar as capacidades do **NotebookLM Document Optimizer & Analyzer**.
+Aqui estão alguns exemplos de formatação comuns para que você possa arrastar e soltar este arquivo no aplicativo local (http://localhost:8000) e verificar os resultados da análise.
+
+---
+
+## 1. Exemplo de Ruído de OCR (Reconhecimento de Texto)
+
+Muitos PDFs escaneados antigos vêm com pequenos erros de digitação e símbolos especiais introduzidos por softwares de OCR de baixa qualidade. O otimizador ajuda a alertar sobre a densidade desses símbolos.
+Aqui está uma simulação de linha com ruído OCR comum:
+- Texto normal misturado com símbolos: l1vro, c0ntexto, e d1gitais, além de caracteres estranhos como ||||___\\\\ e ~~~ que sugerem erros na digitalização de linhas de separação das páginas.
+- Outro trecho corrompido: A taxa_d0_ocr_parece_ba1xa.
+
+---
+
+## 2. Exemplo de Codificação de Caracteres (Replacement Characters)
+
+Se o arquivo foi lido usando um formato incorreto (como carregar ANSI em UTF-8), caracteres especiais como acentuações podem quebrar. O caractere  (conhecido como Replacement Character ou \uFFFD) é inserido.
+- Exemplo de quebra de codificação: "Esta  uma frase contendo caracteres que no puderam ser lidos corretamente. Isso atrapalha a indexao da IA."
+O analisador irá detectar esse caractere e pontuar a "Saúde do Documento" negativamente para te alertar.
+
+---
+
+## 3. Divisão Inteligente (Word Threshold)
+
+Para testar a quebra por parágrafos ou frases, ajuste o slider do aplicativo para um valor baixo (por exemplo, 100 ou 150 palavras) e clique em "Dividir Documento".
+Isso fará com que este arquivo de teste de aproximadamente 300 palavras seja dividido em 3 partes limpas, separadas exatamente nos parágrafos correspondentes para não cortar sentenças ou ideias pela metade.
+
+Aqui está um parágrafo longo para testar as divisões inteligíveis:
+O NotebookLM é um assistente virtual incrível lançado pelo Google que permite a você carregar várias fontes de texto (documentos, slides, links da web) para criar um caderno virtual personalizado. A partir dessas fontes, a inteligência artificial do modelo Gemini passa a responder perguntas, criar sumários, roteiros e até mesmo gerar podcasts baseados apenas no material fornecido. Ter fontes bem organizadas, sem ruído OCR e com a codificação de caracteres perfeita, garante que as respostas geradas pela IA sejam extremamente precisas e livres de alucinações.
+
+---
+
+## 4. Estrutura de Tópicos Finais
+
+Para fins de teste de estrutura, aqui estão os tópicos finais de verificação:
+- O arquivo deve ter uma boa divisão de cabeçalhos (como H1, H2, H3).
+- Deve possuir uma divisão de parágrafos estruturada (para evitar que seja considerado uma "muralha de texto").
+- O tamanho total do arquivo original e de cada parte não deve exceder os limites estipulados pela ferramenta.

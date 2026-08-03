@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotebookLM Document Optimizer & Analyzer</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- CSS Link -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i data-lucide="brain-circuit"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Notebook<span>LM</span></h1>
+                    <p>Document Optimizer & Analyzer</p>
+                </div>
+            </div>
+            <div class="header-info-pills">
+                <div class="info-pill">
+                    <i data-lucide="file-text"></i>
+                    <span>Limite: 500k Palavras/Doc</span>
+                </div>
+                <div class="info-pill">
+                    <i data-lucide="hard-drive"></i>
+                    <span>Máx: 200 MB por Arquivo</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="app-main">
+            <!-- Left Panel: Upload, Queue, and Config -->
+            <section class="left-panel">
+                <!-- Drag and Drop Area -->
+                <div class="upload-card" id="drop-zone">
+                    <input type="file" id="file-input" multiple accept=".txt,.md,.pdf,.docx" style="display: none;">
+                    <div class="upload-content">
+                        <div class="upload-icon-container">
+                            <i data-lucide="upload-cloud"></i>
+                        </div>
+                        <h3>Arraste seus documentos aqui</h3>
+                        <p>Suporta TXT, MD, PDF e DOCX (Até 200MB)</p>
+                        <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+                            <i data-lucide="plus-circle"></i>
+                            Selecionar Arquivos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Queue / File List -->
+                <div class="panel-card queue-card">
+                    <div class="card-header">
+                        <h2>
+                            <i data-lucide="list"></i>
+                            Fila de Documentos
+                        </h2>
+                        <span class="badge" id="queue-count">0 arquivos</span>
+                    </div>
+                    <div class="queue-list" id="queue-list">
+                        <div class="empty-state">
+                            <i data-lucide="files"></i>
+                            <p>Nenhum arquivo carregado ainda.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Splitting Settings -->
+                <div class="panel-card config-card">
+                    <div class="card-header">
+                        <h2>
+                            <i data-lucide="settings"></i>
+                            Configurações de Divisão
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Limit Threshold -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label for="word-limit-input">Limite de Palavras por Parte</label>
+                                <span class="label-value" id="word-limit-val">450.000</span>
+                            </div>
+                            <input type="range" id="word-limit-slider" min="1000" max="500000" step="5000" value="450000" class="slider">
+                            <div class="slider-limits">
+                                <span>1k</span>
+                                <span>NotebookLM Limit (500k)</span>
+                            </div>
+                        </div>
+
+                        <!-- Splitting Strategy -->
+                        <div class="form-group">
+                            <label for="split-strategy">Estratégia de Divisão</label>
+                            <select id="split-strategy" class="form-control">
+                                <option value="chapter" selected>Quebra Preservando Capítulos (Recomendado)</option>
+                                <option value="paragraph">Quebra por Parágrafo</option>
+                                <option value="sentence">Quebra por Sentença (. ! ?)</option>
+                                <option value="word">Quebra Exata por Palavra</option>
+                            </select>
+                            <p class="form-help">Tenta quebrar o arquivo no limite de capítulos/seções, parágrafos ou sentenças para manter a integridade do seu texto.</p>
+                        </div>
+
+                        <!-- Output Format -->
+                        <div class="form-group">
+                            <label for="output-format">Formato de Saída</label>
+                            <select id="output-format" class="form-control">
+                                <option value="pdf" selected>Documento PDF (.pdf) - Recomendado</option>
+                                <option value="txt">Texto Simples (.txt)</option>
+                            </select>
+                            <p class="form-help">Escolha se as partes divididas serão exportadas como novos PDFs otimizados ou como arquivos de texto plano.</p>
+                        </div>
+
+                        <!-- Header options -->
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="add-header-info" checked>
+                                <span class="checkmark"></span>
+                                Inserir cabeçalho identificador em cada parte
+                            </label>
+                            <p class="form-help text-indent">Adiciona `[Parte X de Y de 'Nome do Arquivo']` no topo de cada fração para ajudar a inteligência do NotebookLM a se orientar.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Analysis, Details and Split Output -->
+            <section class="right-panel">
+                <!-- Welcome/No Selection State -->
+                <div class="welcome-card" id="no-selection-card">
+                    <div class="welcome-content">
+                        <div class="welcome-animation">
+                            <i data-lucide="sparkles"></i>
+                        </div>
+                        <h2>Análise de Arquivos para NotebookLM</h2>
+                        <p>Faça o upload ou selecione um arquivo da fila para ver a saúde do documento, contagem de palavras detalhada e opções de divisão inteligente.</p>
+                        <div class="features-list">
+                            <div class="feature-item">
+                                <i data-lucide="check-circle-2"></i>
+                                <span><strong>Qualidade OCR:</strong> Detecta falhas de digitalização e caracteres corrompidos.</span>
+                            </div>
+                            <div class="feature-item">
+                                <i data-lucide="split"></i>
+                                <span><strong>Fracionamento:</strong> Divide o texto mantendo a estrutura sem cortar frases ao meio.</span>
+                            </div>
+                            <div class="feature-item">
+                                <i data-lucide="shield-check"></i>
+                                <span><strong>Privacidade Total:</strong> Processamento feito 100% no seu navegador.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Analysis Dashboard (Hidden by default) -->
+                <div class="dashboard-container hidden" id="analysis-dashboard">
+                    <!-- File Quick Info Header -->
+                    <div class="dashboard-header-bar">
+                        <div class="doc-info">
+                            <span class="file-type-badge" id="dashboard-file-ext">PDF</span>
+                            <h2 id="dashboard-file-name">documento.pdf</h2>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" id="btn-remove-selected">
+                            <i data-lucide="trash-2"></i>
+                            Remover
+                        </button>
+                    </div>
+
+                    <!-- Gauges Row -->
+                    <div class="gauges-row">
+                        <!-- Health Score Gauge -->
+                        <div class="gauge-card">
+                            <h3>Saúde do Documento</h3>
+                            <div class="gauge-wrapper">
+                                <div class="health-circle" id="health-circle">
+                                    <div class="health-value">
+                                        <span id="health-percentage">0%</span>
+                                        <span class="label">Score</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="gauge-desc" id="health-description">Aguardando análise...</p>
+                        </div>
+
+                        <!-- Word Limit Progress -->
+                        <div class="gauge-card">
+                            <h3>Limite de Palavras</h3>
+                            <div class="word-limit-wrapper">
+                                <div class="word-count-display">
+                                    <span id="current-word-count">0</span>
+                                    <span class="divider">/</span>
+                                    <span id="max-word-limit">500.000</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" id="word-progress-bar"></div>
+                                </div>
+                                <div class="progress-labels">
+                                    <span id="word-status-text">Dentro do limite</span>
+                                    <span id="word-percentage-text">0%</span>
+                                </div>
+                            </div>
+                            <p class="gauge-desc" id="word-description">Aguardando contagem...</p>
+                        </div>
+                    </div>
+
+                    <!-- Document Checklist -->
+                    <div class="panel-card checklist-card">
+                        <div class="card-header">
+                            <h2>
+                                <i data-lucide="shield-alert"></i>
+                                Análise de Condições e Compatibilidade
+                            </h2>
+                        </div>
+                        <div class="checklist-grid">
+                            <!-- Rule 1: Size -->
+                            <div class="checklist-item" id="chk-size">
+                                <div class="chk-status-icon">
+                                    <i data-lucide="help-circle"></i>
+                                </div>
+                                <div class="chk-content">
+                                    <h4>Tamanho do Arquivo</h4>
+                                    <p class="chk-details">Não deve exceder 200 MB.</p>
+                                </div>
+                            </div>
+
+                            <!-- Rule 2: Words -->
+                            <div class="checklist-item" id="chk-words">
+                                <div class="chk-status-icon">
+                                    <i data-lucide="help-circle"></i>
+                                </div>
+                                <div class="chk-content">
+                                    <h4>Quantidade de Palavras</h4>
+                                    <p class="chk-details">Verifica se precisa ser fracionado.</p>
+                                </div>
+                            </div>
+
+                            <!-- Rule 3: Encoding -->
+                            <div class="checklist-item" id="chk-encoding">
+                                <div class="chk-status-icon">
+                                    <i data-lucide="help-circle"></i>
+                                </div>
+                                <div class="chk-content">
+                                    <h4>Codificação de Caracteres</h4>
+                                    <p class="chk-details">Valida se há caracteres corrompidos ou ilegíveis.</p>
+                                </div>
+                            </div>
+
+                            <!-- Rule 4: OCR Quality / Gibberish -->
+                            <div class="checklist-item" id="chk-ocr">
+                                <div class="chk-status-icon">
+                                    <i data-lucide="help-circle"></i>
+                                </div>
+                                <div class="chk-content">
+                                    <h4>Qualidade do Texto (OCR)</h4>
+                                    <p class="chk-details">Detecta alta taxa de símbolos estranhos ou ruído.</p>
+                                </div>
+                            </div>
+
+                            <!-- Rule 5: Formatting Density -->
+                            <div class="checklist-item" id="chk-format">
+                                <div class="chk-status-icon">
+                                    <i data-lucide="help-circle"></i>
+                                </div>
+                                <div class="chk-content">
+                                    <h4>Estrutura e Formatação</h4>
+                                    <p class="chk-details">Valida parágrafos, quebras de linha e seções.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Split Actions Card (Dynamic based on split state) -->
+                    <div class="panel-card split-actions-card">
+                        <div class="card-header">
+                            <h2>
+                                <i data-lucide="scissors"></i>
+                                Ações do Otimizador
+                            </h2>
+                        </div>
+                        <div class="card-body action-layout">
+                            <div class="split-info-panel" id="split-info-panel">
+                                <p id="split-summary-text">Este documento está excelente e não necessita de divisão.</p>
+                            </div>
+                            <div class="split-buttons" id="split-buttons-area">
+                                <button class="btn btn-primary" id="btn-execute-split">
+                                    <i data-lucide="split"></i>
+                                    Dividir Documento
+                                </button>
+                                <button class="btn btn-success hidden" id="btn-download-zip">
+                                    <i data-lucide="file-archive"></i>
+                                    Baixar Tudo (.ZIP)
+                                </button>
+                            </div>
+                        </div>
+                        <div class="split-results-list hidden" id="split-results-list">
+                            <!-- Populated dynamically with split parts -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Preview Drawer -->
+        <footer class="app-preview-drawer" id="preview-drawer">
+            <div class="drawer-header" id="preview-header">
+                <div class="drawer-title">
+                    <i data-lucide="eye"></i>
+                    <h2>Visualizador do Documento & Detecção de Quebras</h2>
+                    <span class="preview-stats" id="preview-stats">Apenas visualização do texto extraído</span>
+                </div>
+                <div class="drawer-actions">
+                    <button class="btn btn-icon" id="btn-toggle-preview" title="Minimizar/Maximizar">
+                        <i data-lucide="chevron-up" id="preview-toggle-icon"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="drawer-content collapsed" id="preview-content">
+                <div class="preview-toolbar">
+                    <div class="toolbar-left">
+                        <span class="toolbar-info"><i data-lucide="alert-circle" style="width:14px; height:14px;"></i> Use esta visualização para encontrar possíveis bugs de formatação</span>
+                    </div>
+                    <div class="toolbar-right">
+                        <button class="btn btn-secondary btn-sm" id="btn-toggle-wrap">
+                            <i data-lucide="wrap-text"></i>
+                            Quebra Automática: Sim
+                        </button>
+                    </div>
+                </div>
+                <div class="preview-area-wrapper">
+                    <div class="line-numbers" id="line-numbers"></div>
+                    <pre class="preview-text text-wrap" id="preview-text">Selecione um arquivo acima para ver o texto extraído aqui...</pre>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading/Progress Overlay Modal for Heavy Processing -->
+    <div id="progress-overlay" class="progress-overlay hidden">
+        <div class="progress-modal">
+            <div class="progress-spinner">
+                <i data-lucide="loader" class="spin-icon"></i>
+            </div>
+            <h3 id="progress-title">Gerando Arquivos...</h3>
+            <p id="progress-subtitle">Processando e paginando o documento localmente. Por favor, não feche esta aba.</p>
+            <div class="progress-bar-container-modal">
+                <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+            <div class="progress-status-row">
+                <span id="progress-percentage">0%</span>
+                <span id="progress-status-text">Iniciando...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- External Libraries (CDNs) -->
+    <!-- PDF.js for PDF extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <!-- Mammoth for docx to HTML/text conversion -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <!-- JSZip for zip compression -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
